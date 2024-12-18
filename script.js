@@ -1,35 +1,67 @@
+const carousel = document.querySelector(".carousel");
+carousel.innerHTML += carousel.innerHTML;
 //Real GDP per capita
 async function fetchGDPData() {
   const gdpUrl =
-    "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tipsna40?format=JSON&sinceTimePeriod=2020&geo=RO&lang=en"; // URL-ul corect cu parametrul format
+    "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tipsna40?format=JSON&sinceTimePeriod=2020&geo=RO&lang=en";
+
   try {
     const response = await fetch(gdpUrl);
-    const data = await response.json(); // Parsăm răspunsul în format JSON
+    const data = await response.json();
 
-    // Extragerea valorilor din câmpul `value`
-    const values = Object.values(data.value); // Array: [9820, 10450, 10910, 11170]
-
-    // Extragerea ultimelor două valori
+    // Extragem valorile
+    const values = Object.values(data.value);
     const lastValue = values[values.length - 1];
     const secondLastValue = values[values.length - 2];
-
-    // Calcularea diferenței
     const difference = lastValue - secondLastValue;
 
-    // Construirea mesajului
-    let message = `PIB: ${lastValue} `;
-    if (difference > 0) {
-      message += `+${difference}`; // Dacă diferența este pozitivă
-    } else if (difference < 0) {
-      message += `${difference}`; // Dacă diferența este negativă (minus inclus automat)
-    } else {
-      message += `±0`; // Dacă nu există diferență
-    }
+    // Crearea containerului principal
+    const container = document.createElement("div");
+    container.className = "gdp-card";
 
-    // Afișăm rezultatul pe ecran
-    console.log(message);
+    // Imaginea din stânga
+    const img = document.createElement("img");
+    img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg"; // Imaginea corectă
+    img.alt = "Indicator";
+
+    // Secțiunea cu informațiile GDP
+    const infoDiv = document.createElement("div");
+    infoDiv.className = "gdp-info";
+
+    // Titlul
+    const title = document.createElement("span");
+    title.className = "gdp-title";
+    title.textContent = "PIB";
+
+    // Container pentru valoare și diferență
+    const valueDifferenceContainer = document.createElement("div");
+    valueDifferenceContainer.className = "value-difference-container";
+
+    // Valoarea PIB
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "gdp-value";
+    valueSpan.textContent = `${lastValue}`;
+
+    // Diferența PIB
+    const differenceSpan = document.createElement("span");
+    differenceSpan.className = "gdp-difference";
+    differenceSpan.textContent =
+      difference > 0 ? `+${difference}` : `${difference}`;
+    differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+    // Adăugăm elementele în containere
+    valueDifferenceContainer.appendChild(valueSpan);
+    valueDifferenceContainer.appendChild(differenceSpan);
+
+    infoDiv.appendChild(title);
+    infoDiv.appendChild(valueDifferenceContainer);
+
+    container.appendChild(img);
+    container.appendChild(infoDiv);
+
+    carousel.appendChild(container); // Adăugăm cardul în body
   } catch (error) {
-    console.error("Eroare CORS:", error); // Afișăm eroarea în caz de eșec
+    console.error("Eroare:", error);
   }
 }
 
@@ -51,18 +83,51 @@ async function fetchInfData() {
     // Calcularea diferenței
     const difference = (lastValue - secondLastValue).toFixed(2);
 
-    // Construirea mesajului
-    let message = `Inflatie: ${lastValue} `;
-    if (difference > 0) {
-      message += `+${difference}`; // Dacă diferența este pozitivă
-    } else if (difference < 0) {
-      message += `${difference}`; // Dacă diferența este negativă (minus inclus automat)
-    } else {
-      message += `±0`; // Dacă nu există diferență
-    }
+    // Crearea containerului principal
+    const container = document.createElement("div");
+    container.className = "gdp-card";
 
-    // Afișăm rezultatul pe ecran
-    console.log(message);
+    // Imaginea din stânga
+    const img = document.createElement("img");
+    img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg"; // Imaginea corectă
+    img.alt = "Indicator";
+
+    // Secțiunea cu informațiile GDP
+    const infoDiv = document.createElement("div");
+    infoDiv.className = "gdp-info";
+
+    // Titlul
+    const title = document.createElement("span");
+    title.className = "gdp-title";
+    title.textContent = "Inflatie";
+
+    // Container pentru valoare și diferență
+    const valueDifferenceContainer = document.createElement("div");
+    valueDifferenceContainer.className = "value-difference-container";
+
+    // Valoarea PIB
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "gdp-value";
+    valueSpan.textContent = `${lastValue}`;
+
+    // Diferența PIB
+    const differenceSpan = document.createElement("span");
+    differenceSpan.className = "gdp-difference";
+    differenceSpan.textContent =
+      difference > 0 ? `+${difference}` : `${difference}`;
+    differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+    // Adăugăm elementele în containere
+    valueDifferenceContainer.appendChild(valueSpan);
+    valueDifferenceContainer.appendChild(differenceSpan);
+
+    infoDiv.appendChild(title);
+    infoDiv.appendChild(valueDifferenceContainer);
+
+    container.appendChild(img);
+    container.appendChild(infoDiv);
+
+    carousel.appendChild(container); // Adăugăm cardul în body
   } catch (error) {
     console.error("Eroare CORS:", error); // Afișăm eroarea în caz de eșec
   }
@@ -94,12 +159,51 @@ async function fetchInterestRate() {
       // Calculăm diferența
       const difference = lastValue - secondLastValue;
 
-      // Afișăm rezultatul
-      console.log(
-        `Ratele dobânzilor: ${lastValue} ${
-          difference >= 0 ? "+" : "-"
-        } ${Math.abs(difference)}`
-      );
+      // Crearea containerului principal
+      const container = document.createElement("div");
+      container.className = "gdp-card";
+
+      // Imaginea din stânga
+      const img = document.createElement("img");
+      img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg"; // Imaginea corectă
+      img.alt = "Indicator";
+
+      // Secțiunea cu informațiile GDP
+      const infoDiv = document.createElement("div");
+      infoDiv.className = "gdp-info";
+
+      // Titlul
+      const title = document.createElement("span");
+      title.className = "gdp-title";
+      title.textContent = "Rate dobanzi";
+
+      // Container pentru valoare și diferență
+      const valueDifferenceContainer = document.createElement("div");
+      valueDifferenceContainer.className = "value-difference-container";
+
+      // Valoarea PIB
+      const valueSpan = document.createElement("span");
+      valueSpan.className = "gdp-value";
+      valueSpan.textContent = `${lastValue}`;
+
+      // Diferența PIB
+      const differenceSpan = document.createElement("span");
+      differenceSpan.className = "gdp-difference";
+      differenceSpan.textContent =
+        difference > 0 ? `+${difference}` : `${difference}`;
+      differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+      // Adăugăm elementele în containere
+      valueDifferenceContainer.appendChild(valueSpan);
+      valueDifferenceContainer.appendChild(differenceSpan);
+
+      infoDiv.appendChild(title);
+      infoDiv.appendChild(valueDifferenceContainer);
+
+      container.appendChild(img);
+      container.appendChild(infoDiv);
+
+      carousel.appendChild(container); // Adăugăm cardul în body
     }
   } catch (error) {
     console.error("Eroare la obținerea datelor:", error); // Afișăm eroarea în caz de eșec
@@ -132,8 +236,51 @@ async function fetchUnemployData() {
       message += `±0`; // Dacă nu există diferență
     }
 
-    // Afișăm rezultatul pe ecran
-    console.log(message);
+    // Crearea containerului principal
+    const container = document.createElement("div");
+    container.className = "gdp-card";
+
+    // Imaginea din stânga
+    const img = document.createElement("img");
+    img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg"; // Imaginea corectă
+    img.alt = "Indicator";
+
+    // Secțiunea cu informațiile GDP
+    const infoDiv = document.createElement("div");
+    infoDiv.className = "gdp-info";
+
+    // Titlul
+    const title = document.createElement("span");
+    title.className = "gdp-title";
+    title.textContent = "Somajul";
+
+    // Container pentru valoare și diferență
+    const valueDifferenceContainer = document.createElement("div");
+    valueDifferenceContainer.className = "value-difference-container";
+
+    // Valoarea PIB
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "gdp-value";
+    valueSpan.textContent = `${lastValue}`;
+
+    // Diferența PIB
+    const differenceSpan = document.createElement("span");
+    differenceSpan.className = "gdp-difference";
+    differenceSpan.textContent =
+      difference > 0 ? `+${difference}` : `${difference}`;
+    differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+    // Adăugăm elementele în containere
+    valueDifferenceContainer.appendChild(valueSpan);
+    valueDifferenceContainer.appendChild(differenceSpan);
+
+    infoDiv.appendChild(title);
+    infoDiv.appendChild(valueDifferenceContainer);
+
+    container.appendChild(img);
+    container.appendChild(infoDiv);
+
+    carousel.appendChild(container); // Adăugăm cardul în body
   } catch (error) {
     console.log("Eroare:", error);
   }
@@ -212,14 +359,54 @@ async function fetchAndCompareCurrencyData() {
             const trend = valueDay2 > valueDay1 ? "Crescut" : "Scăzut";
 
             // Construim HTML-ul pentru fiecare pereche de valute
-            html += `
-              <div>
-                <p><strong>${currency.label}:</strong> ${valueDay2} (${
-              difference > 0 ? "+" : ""
-            }${difference})</p>
-                <p><strong>Tendință:</strong> ${trend}</p>
-              </div>
-            `;
+            // Crearea containerului principal
+            // Crearea containerului principal
+            const container = document.createElement("div");
+            container.className = "gdp-card";
+
+            // Imaginea din stânga
+            const img = document.createElement("img");
+            img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg"; // Imaginea corectă
+            img.alt = "Indicator";
+
+            // Secțiunea cu informațiile GDP
+            const infoDiv = document.createElement("div");
+            infoDiv.className = "gdp-info";
+
+            // Titlul
+            const title = document.createElement("span");
+            title.className = "gdp-title";
+            title.textContent = `${currency.label} - ${pair.endDate}`;
+
+            // Container pentru valoare și diferență
+            const valueDifferenceContainer = document.createElement("div");
+            valueDifferenceContainer.className = "value-difference-container";
+
+            // Valoarea PIB
+            const valueSpan = document.createElement("span");
+            valueSpan.className = "gdp-value";
+            valueSpan.textContent = `${valueDay2}`;
+
+            // Diferența PIB
+            const differenceSpan = document.createElement("span");
+            differenceSpan.className = "gdp-difference";
+            differenceSpan.textContent =
+              difference > 0 ? `+${difference}` : `${difference}`;
+            differenceSpan.classList.add(
+              difference >= 0 ? "positive" : "negative"
+            );
+
+            // Adăugăm elementele în containere
+            valueDifferenceContainer.appendChild(valueSpan);
+            valueDifferenceContainer.appendChild(differenceSpan);
+
+            infoDiv.appendChild(title);
+            infoDiv.appendChild(valueDifferenceContainer);
+
+            container.appendChild(img);
+            container.appendChild(infoDiv);
+
+            carousel.appendChild(container); // Adăugăm cardul în body
           } else {
             html += `<p>Date incomplete pentru perioada ${pair.startDate} → ${pair.endDate} la ${currency.label}</p>`;
           }
@@ -228,8 +415,6 @@ async function fetchAndCompareCurrencyData() {
         }
       }
     }
-
-    document.getElementById("currency-data").innerHTML = html; // Afișăm rezultatele
   } catch (error) {
     console.error("Eroare:", error);
     document.getElementById("currency-data").innerHTML =
@@ -255,18 +440,51 @@ async function fetchEconomisire() {
     // Calcularea diferenței
     const difference = (lastValue - secondLastValue).toFixed(2);
 
-    // Construirea mesajului
-    let message = `Rata de economisire: ${lastValue} `;
-    if (difference > 0) {
-      message += `+${difference}`; // Dacă diferența este pozitivă
-    } else if (difference < 0) {
-      message += `${difference}`; // Dacă diferența este negativă (minus inclus automat)
-    } else {
-      message += `±0`; // Dacă nu există diferență
-    }
+    // Crearea containerului principal
+    const container = document.createElement("div");
+    container.className = "gdp-card";
 
-    // Afișăm rezultatul pe ecran
-    console.log(message);
+    // Imaginea din stânga
+    const img = document.createElement("img");
+    img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg"; // Imaginea corectă
+    img.alt = "Indicator";
+
+    // Secțiunea cu informațiile GDP
+    const infoDiv = document.createElement("div");
+    infoDiv.className = "gdp-info";
+
+    // Titlul
+    const title = document.createElement("span");
+    title.className = "gdp-title";
+    title.textContent = "Rata de economisire";
+
+    // Container pentru valoare și diferență
+    const valueDifferenceContainer = document.createElement("div");
+    valueDifferenceContainer.className = "value-difference-container";
+
+    // Valoarea PIB
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "gdp-value";
+    valueSpan.textContent = `${lastValue}`;
+
+    // Diferența PIB
+    const differenceSpan = document.createElement("span");
+    differenceSpan.className = "gdp-difference";
+    differenceSpan.textContent =
+      difference > 0 ? `+${difference}` : `${difference}`;
+    differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+    // Adăugăm elementele în containere
+    valueDifferenceContainer.appendChild(valueSpan);
+    valueDifferenceContainer.appendChild(differenceSpan);
+
+    infoDiv.appendChild(title);
+    infoDiv.appendChild(valueDifferenceContainer);
+
+    container.appendChild(img);
+    container.appendChild(infoDiv);
+
+    carousel.appendChild(container); // Adăugăm cardul în body
   } catch (error) {
     console.error("Eroare CORS:", error); // Afișăm eroarea în caz de eșec
   }
@@ -290,15 +508,51 @@ async function fetchBalance() {
     // Calcularea diferenței
     const difference = (lastValue - secondLastValue).toFixed(2);
 
-    // Construirea mesajului
-    let message = `Balanta economisire: ${lastValue} `;
-    if (difference > 0) {
-      message += `+${difference}`; // Dacă diferența este pozitivă
-    } else if (difference < 0) {
-      message += `${difference}`; // Dacă diferența este negativă (minus inclus automat)
-    } else {
-      message += `±0`; // Dacă nu există diferență
-    }
+    // Crearea containerului principal
+    const container = document.createElement("div");
+    container.className = "gdp-card";
+
+    // Imaginea din stânga
+    const img = document.createElement("img");
+    img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg"; // Imaginea corectă
+    img.alt = "Indicator";
+
+    // Secțiunea cu informațiile GDP
+    const infoDiv = document.createElement("div");
+    infoDiv.className = "gdp-info";
+
+    // Titlul
+    const title = document.createElement("span");
+    title.className = "gdp-title";
+    title.textContent = "Balanta comerciala";
+
+    // Container pentru valoare și diferență
+    const valueDifferenceContainer = document.createElement("div");
+    valueDifferenceContainer.className = "value-difference-container";
+
+    // Valoarea PIB
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "gdp-value";
+    valueSpan.textContent = `${lastValue}`;
+
+    // Diferența PIB
+    const differenceSpan = document.createElement("span");
+    differenceSpan.className = "gdp-difference";
+    differenceSpan.textContent =
+      difference > 0 ? `+${difference}` : `${difference}`;
+    differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+    // Adăugăm elementele în containere
+    valueDifferenceContainer.appendChild(valueSpan);
+    valueDifferenceContainer.appendChild(differenceSpan);
+
+    infoDiv.appendChild(title);
+    infoDiv.appendChild(valueDifferenceContainer);
+
+    container.appendChild(img);
+    container.appendChild(infoDiv);
+
+    carousel.appendChild(container); // Adăugăm cardul în body
 
     // Afișăm rezultatul pe ecran
     console.log(message);
@@ -324,15 +578,51 @@ async function fetchDatoriePIB() {
     // Calcularea diferenței
     const difference = (lastValue - secondLastValue).toFixed(2);
 
-    // Construirea mesajului
-    let message = `Datorie publica raportat la PIB: ${lastValue} `;
-    if (difference > 0) {
-      message += `+${difference}`; // Dacă diferența este pozitivă
-    } else if (difference < 0) {
-      message += `${difference}`; // Dacă diferența este negativă (minus inclus automat)
-    } else {
-      message += `±0`; // Dacă nu există diferență
-    }
+    // Crearea containerului principal
+    const container = document.createElement("div");
+    container.className = "gdp-card";
+
+    // Imaginea din stânga
+    const img = document.createElement("img");
+    img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg"; // Imaginea corectă
+    img.alt = "Indicator";
+
+    // Secțiunea cu informațiile GDP
+    const infoDiv = document.createElement("div");
+    infoDiv.className = "gdp-info";
+
+    // Titlul
+    const title = document.createElement("span");
+    title.className = "gdp-title";
+    title.textContent = "Datoria publică raportată la PIB";
+
+    // Container pentru valoare și diferență
+    const valueDifferenceContainer = document.createElement("div");
+    valueDifferenceContainer.className = "value-difference-container";
+
+    // Valoarea PIB
+    const valueSpan = document.createElement("span");
+    valueSpan.className = "gdp-value";
+    valueSpan.textContent = `${lastValue}`;
+
+    // Diferența PIB
+    const differenceSpan = document.createElement("span");
+    differenceSpan.className = "gdp-difference";
+    differenceSpan.textContent =
+      difference > 0 ? `+${difference}` : `${difference}`;
+    differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+    // Adăugăm elementele în containere
+    valueDifferenceContainer.appendChild(valueSpan);
+    valueDifferenceContainer.appendChild(differenceSpan);
+
+    infoDiv.appendChild(title);
+    infoDiv.appendChild(valueDifferenceContainer);
+
+    container.appendChild(img);
+    container.appendChild(infoDiv);
+
+    carousel.appendChild(container); // Adăugăm cardul în body
 
     // Afișăm rezultatul pe ecran
     console.log(message);

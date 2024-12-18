@@ -1,15 +1,83 @@
 body {
   font-family: Arial, sans-serif;
-  text-align: center;
-  background-color: #f4f4f9;
+  background-color: #f5f5f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
   margin: 0;
-  padding: 20px;
 }
 
-h1 {
-  color: #333;
+.carousel-container {
+  width: 100%; /* Lățimea vizibilă */
+  overflow: hidden; /* Ascundem conținutul care depășește containerul */
+  position: relative;
 }
 
-#currency-data {
-  margin-top: 20px;
+/* Elementul carousel */
+.carousel {
+  display: flex;
+  width: calc(200%); /* Dublăm lățimea pentru conținutul duplicat */
+  animation: scroll-carousel 30s linear infinite; /* Animația */
+}
+
+@keyframes scroll-carousel {
+  0% {
+    transform: translateX(20); /* Începe la poziția inițială */
+  }
+  100% {
+    transform: translateX(-40%); /* Se mișcă jumătate din lățime */
+  }
+}
+
+.gdp-card {
+  display: flex;
+  align-items: center;
+  border: 2px solid #141414;
+  margin: 10px;
+  border-radius: 5px;
+  background-color: #25486C00;
+  padding: 10px;
+  width: 220px;
+  backdrop-filter: blur(10px)
+  box-shadow: 0px 5px 10px 0px #0000004D;  
+}
+.gdp-card img {
+  margin-right: 10px;
+}
+.gdp-info {
+  display: flex;
+  flex-direction: column;
+}
+.gdp-title {
+  font-family: Montserrat;
+font-size: 18px;
+font-weight: 500;
+line-height: 27px;
+letter-spacing: -0.019em;
+text-align: left;
+text-underline-position: from-font;
+text-decoration-skip-ink: none;
+color:#141414
+}
+.gdp-value {
+  font-family: Montserrat;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.019em;
+  text-align: left;
+  text-underline-position: from-font;
+  text-decoration-skip-ink: none;
+  color:#141414;  
+}
+.gdp-difference {
+  font-size: 14px;
+  margin-left:5px;
+}
+.positive {
+  color: green;
+}
+.negative {
+  color: red;
 }
