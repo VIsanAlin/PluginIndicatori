@@ -15,18 +15,35 @@ body {
 }
 
 /* Elementul carousel */
-.carousel {
-  display: flex;
-  width: calc(200%); /* Dublăm lățimea pentru conținutul duplicat */
-  animation: scroll-carousel 60s linear infinite; /* Animația */
+.jeff {
+  width: 100% !important;
+  height: 350px !important;
+  overflow: hidden !important;
 }
 
-@keyframes scroll-carousel {
+.container-row {
+  width: fit-content !important;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.container-stack {
+  width: fit-content !important;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  animation: toTheLeft 90s infinite linear;
+}
+
+@keyframes toTheLeft {
   0% {
-    transform: translateX(0); /* Începe la poziția inițială */
+    transform: translateX(0%);
   }
   100% {
-    transform: translateX(-50%); /* Se mișcă jumătate din lățime */
+    transform: translateX(-100%);
   }
 }
 
