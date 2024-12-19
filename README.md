@@ -2,7 +2,7 @@ Indici economici :
 
 Eurostat:
 
-// Rata economisire : tec00131
+// Rata economisire a gospodariilor : tec00131
 
 // Balanta comercială : teiet215
 // The International trade balance indicator is the difference between exports and imports of goods.
@@ -36,3 +36,8 @@ prc_hicp_manr
 
 // Ratele dobanzilor in lei : https://www.bnro.ro/Raport-statistic-606.aspx
 // Ratele dobanzilor BNR : https://www.bnro.ro/Raport-statistic-606.aspx
+
+//https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tesem160?format=JSON&geo=RO&unit=PC_EU27_2020_MPPS_CP&na_item=NLPR_PER&lang=en
+// Productivitatea muncii
+// Rata de economisire a firmelor :
+// GINI : icw_sr_05
