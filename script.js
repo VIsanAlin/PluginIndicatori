@@ -15,15 +15,23 @@ async function fetchAndCompareCurrencyData(containers) {
   try {
     const today = new Date();
 
-    // Verificăm dacă astăzi este zi lucrătoare, altfel ne întoarcem la ultima zi lucrătoare
-    const currentDay =
-      today.getDay() === 0 || today.getDay() === 6
-        ? getLastWeekday(today)
-        : today;
+    // Verificăm dacă este trecut de ora 18:00
+    const isAfter6PM = today.getHours() >= 18;
+
+    // Determinăm ziua curentă în funcție de ora actuală
+    const currentDay = isAfter6PM
+      ? today // Dacă este trecut de ora 18:00, folosim ziua curentă
+      : getLastWeekday(today); // Dacă este înainte de ora 18:00, revenim la ultima zi lucrătoare
+
+    // Determinăm ultima zi lucrătoare anterioară
     const previousDay = getLastWeekday(currentDay);
 
+    // Convertim datele în format ISO
     const currentDateString = currentDay.toISOString().split("T")[0];
     const previousDateString = previousDay.toISOString().split("T")[0];
+
+    console.log("currentDateString:", currentDateString);
+    console.log("previousDateString:", previousDateString);
 
     let html = "<h2>Comparare Cursuri Valutare</h2>";
 
@@ -46,16 +54,18 @@ async function fetchAndCompareCurrencyData(containers) {
       const url = currency.url(previousDateString, currentDateString);
       const response = await fetch(url);
       const data = await response.json();
-
+      console.log(data);
+      console.log(data.dataSets);
       if (data && data.dataSets) {
         const observations = data.dataSets[0].series["0:0:0:0:0"].observations;
         const observationKeys = Object.keys(observations);
-
+        console.log(observations);
+        console.log(observationKeys);
         if (observationKeys.length >= 2) {
           const valueDay1 = observations[observationKeys[0]][0]; // Valoarea pentru ziua precedentă
           const valueDay2 = observations[observationKeys[1]][0]; // Valoarea pentru ziua curentă
           const difference = (valueDay2 - valueDay1).toFixed(4); // Calculăm diferența
-
+          console.log(valueDay1);
           containers.forEach((container) => {
             const gdpCard = document.createElement("div");
             gdpCard.className = "gdp-card";
@@ -1346,6 +1356,175 @@ function createEnergyCard(data, titleText, container) {
   container.appendChild(card);
 }
 
+async function fetchDailyIRCC(containers) {
+  const proxyUrl = "https://cors-anywhere.herokuapp.com/";
+  const targetUrl = "https://www.cursbnr.ro/ircc";
+
+  try {
+    const response = await fetch(proxyUrl + targetUrl);
+    const body = await response.text();
+
+    // Parsăm HTML-ul pentru a căuta tabelul
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(body, "text/html");
+
+    // Căutăm tabelul cu IRCC zilnic
+    const dailyRows = doc.querySelectorAll("table.table-md tbody tr");
+
+    let irccValues = [];
+    let incrementCount = 0; // Variabila pentru a ține evidența incrementărilor
+
+    dailyRows.forEach((row) => {
+      if (incrementCount >= 3) {
+        return; // Oprește funcția dacă s-au făcut deja 3 incrementări
+      }
+
+      const cells = row.querySelectorAll("td");
+      if (cells.length >= 2) {
+        const irccValue = parseFloat(cells[1].textContent.trim());
+        irccValues.push(irccValue);
+        incrementCount++; // Incrementăm numărul de adăugări
+        console.log(`IRCC Zilnic : ${irccValues}`);
+      }
+    });
+
+    if (irccValues.length < 2) {
+      console.error("Nu există suficiente date pentru calcul.");
+      return;
+    }
+
+    const lastValue = irccValues[0];
+    const secondLastValue = irccValues[1];
+    const difference = (lastValue - secondLastValue).toFixed(2);
+
+    // Generarea conținutului pentru containere
+    containers.forEach((container) => {
+      const gdpCard = document.createElement("div");
+      gdpCard.className = "gdp-card";
+
+      const img = document.createElement("img");
+      img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg";
+      img.alt = "Indicator";
+
+      const infoDiv = document.createElement("div");
+      infoDiv.className = "gdp-info";
+
+      const title = document.createElement("span");
+      title.className = "gdp-title";
+      title.textContent = "IRCC Zilnic";
+
+      const valueDifferenceContainer = document.createElement("div");
+      valueDifferenceContainer.className = "value-difference-container";
+
+      const valueSpan = document.createElement("span");
+      valueSpan.className = "gdp-value";
+      valueSpan.textContent = `${lastValue}`;
+
+      const differenceSpan = document.createElement("span");
+      differenceSpan.className = "gdp-difference";
+      differenceSpan.textContent =
+        difference > 0 ? `+${difference}` : `${difference}`;
+      differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+      valueDifferenceContainer.appendChild(valueSpan);
+      valueDifferenceContainer.appendChild(differenceSpan);
+
+      infoDiv.appendChild(title);
+      infoDiv.appendChild(valueDifferenceContainer);
+
+      gdpCard.appendChild(img);
+      gdpCard.appendChild(infoDiv);
+
+      container.appendChild(gdpCard);
+    });
+  } catch (error) {
+    console.error("Eroare la preluarea datelor IRCC:", error);
+  }
+}
+
+async function fetchIrcc(containers) {
+  const proxyUrl = "https://cors-anywhere.herokuapp.com/";
+  const targetUrl = "https://www.cursbnr.ro/ircc";
+
+  try {
+    const response = await fetch(proxyUrl + targetUrl);
+    const body = await response.text();
+
+    // Parsăm HTML-ul pentru a căuta tabelul
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(body, "text/html");
+
+    // Căutăm toate rândurile din tabelul cu clasele corespunzătoare
+    const rows = doc.querySelectorAll("table.table tbody tr");
+
+    // Extragerea ultimelor două valori
+    let irccValues = [];
+
+    for (const row of rows) {
+      const cells = row.querySelectorAll("td");
+      if (cells.length > 1 && cells[1].classList.contains("ingrosat")) {
+        const irccValue = parseFloat(
+          cells[1].textContent.trim().replace(",", ".")
+        );
+        if (!isNaN(irccValue)) {
+          irccValues.push(irccValue);
+          console.log(`IRCC Trimestrial : ${irccValues}`);
+        }
+        if (irccValues.length >= 3) {
+          break;
+        }
+      }
+    }
+
+    const lastValue = irccValues[0];
+    const secondLastValue = irccValues[1];
+    const difference = (lastValue - secondLastValue).toFixed(2);
+
+    // Generarea conținutului pentru containere
+    containers.forEach((container) => {
+      const gdpCard = document.createElement("div");
+      gdpCard.className = "gdp-card";
+
+      const img = document.createElement("img");
+      img.src = difference >= 0 ? "Frame 569 (1).svg" : "Frame 569.svg";
+      img.alt = "Indicator";
+
+      const infoDiv = document.createElement("div");
+      infoDiv.className = "gdp-info";
+
+      const title = document.createElement("span");
+      title.className = "gdp-title";
+      title.textContent = "IRCC Trimestrial";
+
+      const valueDifferenceContainer = document.createElement("div");
+      valueDifferenceContainer.className = "value-difference-container";
+
+      const valueSpan = document.createElement("span");
+      valueSpan.className = "gdp-value";
+      valueSpan.textContent = `${lastValue}`;
+
+      const differenceSpan = document.createElement("span");
+      differenceSpan.className = "gdp-difference";
+      differenceSpan.textContent =
+        difference > 0 ? `+${difference}` : `${difference}`;
+      differenceSpan.classList.add(difference >= 0 ? "positive" : "negative");
+
+      valueDifferenceContainer.appendChild(valueSpan);
+      valueDifferenceContainer.appendChild(differenceSpan);
+
+      infoDiv.appendChild(title);
+      infoDiv.appendChild(valueDifferenceContainer);
+
+      gdpCard.appendChild(img);
+      gdpCard.appendChild(infoDiv);
+
+      container.appendChild(gdpCard);
+    });
+  } catch (error) {
+    console.error("Eroare la preluarea datelor IRCC:", error);
+  }
+}
+
 async function populateAllContainers() {
   await Promise.all([
     fetchGDPData(carousels), // Populăm toate containerele cu datele PIB
@@ -1369,6 +1548,8 @@ async function populateAllContainers() {
     rataUtilizareProductie(carousels), // Rata de utilizare a capacitatilor de productie
     exportImportEnergy(carousels), // Exportul si importul de energie electrica
     fetchAndCompareCurrencyData(carousels), // USD/EUR + RON/EUR
+    fetchIrcc(carousels), //IRCC Trimestrial
+    fetchDailyIRCC(carousels), //IRCC Zilnic
   ]);
 }
 
